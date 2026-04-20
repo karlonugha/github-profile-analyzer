@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Report - {{ user.login }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #161b22;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #30363d;
+        }
+        header img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid #58a6ff;
+        }
+        header h1 {
+            font-size: 32px;
+            color: #58a6ff;
+        }
+        header p {
+            color: #8b949e;
+            margin-top: 4px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: #0d1117;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+        }
+        .stat-card h3 {
+            font-size: 14px;
+            color: #8b949e;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+        section {
+            margin-bottom: 40px;
+        }
+        section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #f0f6fc;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 8px;
+        }
+        .chart {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .chart img {
+            max-width: 100%;
+            border-radius: 6px;
+            background: white;
+            padding: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        table th, table td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #30363d;
+        }
+        table th {
+            color: #8b949e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        table td {
+            color: #c9d1d9;
+        }
+        table tr:hover {
+            background: #0d1117;
+        }
+        table a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+        table a:hover {
+            text-decoration: underline;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #30363d;
+            color: #8b949e;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="{{ user.avatar_url }}" alt="{{ user.login }}">
+            <div>
+                <h1>{{ user.name or user.login }}</h1>
+                <p>@{{ user.login }}</p>
+                {% if user.bio %}
+                <p style="margin-top: 12px;">{{ user.bio }}</p>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Repos</h3>
+                <p>{{ stats.total_repos }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Original Repos</h3>
+                <p>{{ stats.original_repos }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Stars</h3>
+                <p>{{ stats.total_stars }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Forks</h3>
+                <p>{{ stats.total_forks }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Followers</h3>
+                <p>{{ user.followers }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Following</h3>
+                <p>{{ user.following }}</p>
+            </div>
+        </div>
+
+        {% if language_chart %}
+        <section>
+            <h2>Language Breakdown</h2>
+            <div class="chart">
+                <img src="{{ language_chart }}" alt="Language Breakdown">
+            </div>
+        </section>
+        {% endif %}
+
+        {% if top_repos_chart %}
+        <section>
+            <h2>Top Repositories</h2>
+            <div class="chart">
+                <img src="{{ top_repos_chart }}" alt="Top Repositories">
+            </div>
+        </section>
+        {% endif %}
+
+        {% if top_repos %}
+        <section>
+            <h2>Repository Details</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Language</th>
+                        <th>Stars</th>
+                        <th>Forks</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for repo in top_repos %}
+                    <tr>
+                        <td><a href="{{ repo.url }}" target="_blank">{{ repo.name }}</a></td>
+                        <td>{{ repo.language }}</td>
+                        <td>{{ repo.stars }}</td>
+                        <td>{{ repo.forks }}</td>
+                        <td>{{ repo.description[:80] }}{% if repo.description|length > 80 %}...{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+
+        {% if commit_chart %}
+        <section>
+            <h2>Commit Activity</h2>
+            <div class="chart">
+                <img src="{{ commit_chart }}" alt="Commit Activity">
+            </div>
+        </section>
+        {% endif %}
+
+        <footer>
+            <p>Generated on {{ generated_at }} by GitHub Profile Analyzer</p>
+        </footer>
+    </div>
+</body>
+</html>
